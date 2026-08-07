@@ -1,84 +1,28 @@
-Camera Geometry Project
-This project implements camera geometry algorithms including projection matrix estimation, fundamental matrix computation, and 3D point triangulation from 2D image correspondences.
+Camera Modelling & Multi-View Geometry
 
-Task 1: Projection Matrix Estimation
-Overview
-Estimates a 3×4 camera projection matrix M that maps 3D world coordinates to 2D image coordinates using point correspondences.
+Implementation of core multi-view geometry algorithms from scratch: camera projection matrix estimation, fundamental matrix computation, epipolar geometry, and 3D scene reconstruction via triangulation.
 
-Implementation
-File: task1.py
+What This Project Does
 
-Function: find_projection(pts2d, pts3d)
+1. Camera Projection Matrix Estimation (DLT)
+Recovers the 3×4 camera projection matrix M that maps 3D world coordinates to 2D image coordinates, using the Direct Linear Transform (DLT) method. Given a set of known 2D-3D point correspondences, the matrix is solved via SVD on the homogeneous linear system, and validated by measuring reprojection error (average pixel error between projected and true 2D points).
 
-Method:
+2. Fundamental Matrix Estimation (Normalized 8-Point Algorithm)
+Computes the fundamental matrix F relating corresponding points between two uncalibrated camera views, using the normalized 8-point algorithm — including coordinate normalization for numerical stability and rank-2 enforcement via SVD.
 
-Uses linear least squares to solve for M
+3. Epipolar Geometry
+Derives the epipoles of each image from the fundamental matrix and visualizes epipolar lines across multiple scene configurations (translation and rotation variants: xtrans, ytrans, ztrans, zrtrans, zrtransrot, and more).
 
-Sets up equations from the projection constraint: p = MX
+4. 3D Reconstruction via Triangulation
+Given calibrated intrinsics (K1, K2), computes the essential matrix from the fundamental matrix, decomposes it into candidate rotation/translation pairs, and triangulates 3D points using OpenCV. Disambiguates between the four possible camera pose solutions using a cheirality check (verifying reconstructed points lie in front of both cameras), then outputs a reconstructed 3D point cloud.
 
-Solves using Singular Value Decomposition (SVD)
+Tools & Libraries
 
-Task 2: Fundamental Matrix Estimation
-Overview
-Implements the eight-point algorithm to compute the fundamental matrix F relating two images.
+Python, NumPy, OpenCV
 
-Implementation
-File: task23.py
+Results
+Camera projection matrix recovered with low average reprojection error (see console output for exact pixel value)
+Epipolar lines visualized across 7+ scene configurations
+3D point cloud reconstructed from stereo image pairs (reallyInwards dataset)
 
-Function: find_fundamental_matrix(shape, pts1, pts2)
-
-Algorithm Steps:
-
-Normalization: Center and scale points for numerical stability
-
-Constraint Matrix: Build the U matrix for homogeneous least squares
-
-SVD Solution: Find null space to get initial F
-
-Rank Enforcement: Force F to rank 2 (essential property)
-
-Denormalization: Transform back to original coordinates
-
-Additional Functions:
-
-compute_epipoles(F): Computes epipoles as nullspaces of F
-
-find_triangulation(K1, K2, F, pts1, pts2): Performs 3D point triangulation
-
-
-Task 3: Triangulation and Essential Matrix
-Overview
-Performs 3D reconstruction from 2D point correspondences using camera matrices.
-
-Implementation
-Essential Matrix Computation:
-
-E
-=
-K
-2
-T
-F
-K
-1
-E=K 
-2
-T
-​
- FK 
-1
-​
- 
-Where E is the essential matrix, F is the fundamental matrix, and K₁, K₂ are camera intrinsics.
-
-Triangulation Process:
-
-Compute Essential Matrix E from F
-
-Decompose E into possible camera poses (R, t)
-
-Test four possible camera matrix configurations
-
-Select configuration with most points in front of both cameras
-
-Triangulate using cv2.triangulatePoints
+(Sample outputs in /results: epipolar line visualizations and point cloud reconstruction)
